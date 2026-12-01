@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://1duxl4na0bnp"]
+
+[ext_resource type="PackedScene" uid="uid://j66sib6iv5r4" path="res://scenes/player.tscn" id="1_nnsk1"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_nnsk1"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_rwgxs"]
+sky_material = SubResource("ProceduralSkyMaterial_nnsk1")
+
+[sub_resource type="Environment" id="Environment_4wyf3"]
+background_mode = 2
+sky = SubResource("Sky_rwgxs")
+glow_enabled = true
+
+[node name="World" type="Node3D" unique_id=1813415239]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=134534686]
+environment = SubResource("Environment_4wyf3")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=602189655]
+transform = Transform3D(0.49999997, 0, 0.86602545, -0.86602545, -2.9802322e-08, 0.49999997, 2.580957e-08, -1, -1.4901161e-08, 0, 15, 0)
+
+[node name="Player" parent="." unique_id=2085882416 instance=ExtResource("1_nnsk1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Floor" type="CSGBox3D" parent="." unique_id=163556631]
+transform = Transform3D(50, 0, 0, 0, 1, 0, 0, 0, 50, 0, 0, 0)
+use_collision = true
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=1364520701]
+transform = Transform3D(1, 0, 0, 0, 7, 0, 0, 0, 20, 10, 4, 0)
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="CSGBox3D2" unique_id=813608697]
+transform = Transform3D(-3.4599333e-07, 2, 0, -1.1307721, -1.2488969e-08, 0, 0, 0, 0.120000005, -0.15699959, -0.5714286, 0)
+operation = 2
+sides = 30
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="." unique_id=1696138294]
+transform = Transform3D(1, 0, 0, 0, 7, 0, 0, 0, 20.14, -10, 4, 0)
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="." unique_id=384876221]
+transform = Transform3D(-4.3274273e-08, 0, -20, 0, 7, 0, 0.99, 0, -8.742278e-07, -4.371139e-07, 4, 9.9)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="." unique_id=1430227022]
+transform = Transform3D(-4.3274273e-08, 0, -20.14, 0, 7, 0, 0.99, 0, -8.8034733e-07, 4.371139e-07, 4, -9.9)
