@@ -31,6 +31,7 @@ use_collision = true
 
 [node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=1364520701]
 transform = Transform3D(1, 0, 0, 0, 7, 0, 0, 0, 20, 10, 4, 0)
+use_collision = true
 
 [node name="CSGCylinder3D" type="CSGCylinder3D" parent="CSGBox3D2" unique_id=813608697]
 transform = Transform3D(-3.4599333e-07, 2, 0, -1.1307721, -1.2488969e-08, 0, 0, 0, 0.120000005, -0.15699959, -0.5714286, 0)
@@ -39,9 +40,12 @@ sides = 30
 
 [node name="CSGBox3D3" type="CSGBox3D" parent="." unique_id=1696138294]
 transform = Transform3D(1, 0, 0, 0, 7, 0, 0, 0, 20.14, -10, 4, 0)
+use_collision = true
 
 [node name="CSGBox3D4" type="CSGBox3D" parent="." unique_id=384876221]
 transform = Transform3D(-4.3274273e-08, 0, -20, 0, 7, 0, 0.99, 0, -8.742278e-07, -4.371139e-07, 4, 9.9)
+use_collision = true
 
 [node name="CSGBox3D5" type="CSGBox3D" parent="." unique_id=1430227022]
 transform = Transform3D(-4.3274273e-08, 0, -20.14, 0, 7, 0, 0.99, 0, -8.8034733e-07, 4.371139e-07, 4, -9.9)
+use_collision = true
