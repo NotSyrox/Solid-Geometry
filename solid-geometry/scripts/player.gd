@@ -10,7 +10,6 @@ const JUMP_VELOCITY = 4.5
 var defaultDistanceFOV = 5
 var currentPov: POV = POV.FirstPerson
 
-# 1 for First person, 2 for Third person POV.
 enum POV { 
 	FirstPerson, 
 	ThirdPerson
