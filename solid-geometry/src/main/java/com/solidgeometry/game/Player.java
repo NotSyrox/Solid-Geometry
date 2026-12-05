@@ -16,6 +16,7 @@ public class Player extends CharacterBody3D {
 
 	private SpringArm3D springArm;
 	private Camera3D camera;
+	private Control control;
 
 	@Export
 	public double standingHeight = 2.0;
@@ -48,6 +49,7 @@ public class Player extends CharacterBody3D {
 	public void _ready() {
 		springArm = (SpringArm3D) getNode(new NodePath("SpringArm3D"));
 		camera = (Camera3D) getNode(new NodePath("SpringArm3D/Camera3D"));
+		control = (Control) getNode(new NodePath("CanvasLayer/Control"));
 
 		Input.setMouseMode(Input.MouseMode.CAPTURED);
 		springArm.addExcludedObject(getRid());
@@ -117,6 +119,8 @@ public class Player extends CharacterBody3D {
 			Vector3 camRot = camera.getRotation();
 			camRot.setY(currentPov.cameraRotationAngle);
 			camera.setRotation(camRot);
+
+			control.setVisible(currentPov.showCrosshair);
 		}
 
 		// Handle movement and deceleration
