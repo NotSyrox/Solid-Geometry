@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://j66sib6iv5r4"]
 
-[ext_resource type="Script" uid="uid://cy03oddcvel1c" path="res://scripts/player.gd" id="1_3vyb7"]
+[ext_resource type="Script" uid="uid://00pudg2ql7ka" path="res://src/main/java/com/solidgeometry/game/Player.java" id="1_3vyb7"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g2els"]
 albedo_color = Color(0.011764706, 1, 1, 1)
