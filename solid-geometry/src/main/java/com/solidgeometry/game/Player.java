@@ -43,12 +43,14 @@ public class Player extends CharacterBody3D {
 
 	private double speed = DEFAULT_SPEED;
 	private final double jumpVelocity = DEFAULT_JUMP_VELOCITY;
+	private boolean isSprinting = false;
 	private boolean isCrouching = false;
 
 	protected static final double DEFAULT_DISTANCE_FOV = 5.0;
 	private POV currentPov = POV.FIRST_PERSON;
 
 	private static final StringName ACTION_CROUCH = new StringName("crouch");
+	private static final StringName ACTION_SPRINT = new StringName("sprint");
 	private static final StringName ACTION_SPACE = new StringName("space");
 	private static final StringName ACTION_CAMERA_TOGGLE = new StringName("camera_toggle");
 	private static final StringName ACTION_LEFT = new StringName("left");
@@ -119,22 +121,26 @@ public class Player extends CharacterBody3D {
 			velocity.setZ(velocity.getZ() + gravity.getZ() * delta);
 		}
 
-		// Handle crouch
-		if (Input.isActionJustPressed(ACTION_CROUCH)) {
+		// Handle crouch safely via state check
+		boolean wantsToCrouch = Input.isActionPressed(ACTION_CROUCH);
+		if (wantsToCrouch && !isCrouching) {
 			isCrouching = true;
 			Vector3 s = getScale();
 			s.setY(s.getY() - 0.25);
 			setScale(s);
-			speed -= 4.0;
-		}
-
-		if (Input.isActionJustReleased(ACTION_CROUCH)) {
+		} else if (!wantsToCrouch && isCrouching) {
 			isCrouching = false;
 			Vector3 s = getScale();
 			s.setY(s.getY() + 0.25);
 			setScale(s);
-			speed += 4.0;
 		}
+
+		// Handle sprint safely (disabled while crouching)
+		isSprinting = Input.isActionPressed(ACTION_SPRINT) && !isCrouching;
+
+		// Set exact speed in one line
+		speed = isCrouching ? (DEFAULT_SPEED - 4.0) : (isSprinting ? (DEFAULT_SPEED + 2.0) : DEFAULT_SPEED);
+
 
 		// Handle jump
 		if (Input.isActionJustPressed(ACTION_SPACE) && isOnFloor()) {
@@ -185,5 +191,4 @@ public class Player extends CharacterBody3D {
 		}
 		return current + Math.signum(target - current) * maxDelta;
 	}
-
 }
