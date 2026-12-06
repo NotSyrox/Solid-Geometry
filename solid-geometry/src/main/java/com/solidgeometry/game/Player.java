@@ -7,7 +7,6 @@ import godot.api.*;
 import godot.core.Key;
 import godot.core.NodePath;
 import godot.core.StringName;
-import godot.core.Transform3D;
 import godot.core.Vector2;
 import godot.core.Vector3;
 import godot.global.GD;
@@ -35,7 +34,11 @@ public class Player extends CharacterBody3D {
 	@Export
 	public double mouseSensitivity = 0.003;
 
-	public static final double DEFAULT_SPEED = 10.0;
+	public static final double GROUND_ACCELERATION = 60.0;
+	public static final double GROUND_FRICTION = 30.0;
+	public static final double AIR_ACCELERATION = 20.0;
+	public static final double AIR_FRICTION = 10.0;
+	public static final double DEFAULT_SPEED = 8;
 	public static final double DEFAULT_JUMP_VELOCITY = 4.5;
 
 	private double speed = DEFAULT_SPEED;
@@ -65,7 +68,6 @@ public class Player extends CharacterBody3D {
 		initialBoxHeight = boxShape.getSize().getY();
 		initialShapeY = collisionShape.getPosition().getY();
 		initialArmY = springArm.getPosition().getY();
-		GD.print("Ready finished! Box height = " + initialBoxHeight + ", isOnFloor = " + isOnFloor());
 
 		if (hasNode(new NodePath("MeshInstance3D"))) {
 			visualModel = (Node3D) getNode(new NodePath("MeshInstance3D"));
@@ -139,7 +141,7 @@ public class Player extends CharacterBody3D {
 			velocity.setY(jumpVelocity);
 		}
 
-		// Handle camera POV toggle
+		// Handle camera POV toggle, crosshair toggle, and hitbox toggle
 		if (Input.isActionJustPressed(ACTION_CAMERA_TOGGLE)) {
 			currentPov = currentPov.next();
 			springArm.setLength((float) currentPov.springLength);
@@ -152,30 +154,36 @@ public class Player extends CharacterBody3D {
 			control.setVisible(currentPov.showCrosshair);
 		}
 
-		// Handle movement and deceleration
+		// Handle movement with smooth ramp-up acceleration
 		Vector2 inputDir = Input.getVector(ACTION_LEFT, ACTION_RIGHT, ACTION_FORWARD, ACTION_BACKWARD);
 		Vector3 rawDir = new Vector3(inputDir.getX(), 0.0, inputDir.getY());
 		Vector3 direction = getTransform().getBasis().times(rawDir).normalized();
 
+		Vector2 horizontalVel = new Vector2(velocity.getX(), velocity.getZ());
+
 		if (direction.lengthSquared() > 0.0) {
-			velocity.setX(direction.getX() * speed);
-			velocity.setZ(direction.getZ() * speed);
+			double accel = isOnFloor() ? GROUND_ACCELERATION : AIR_ACCELERATION;
+			Vector2 targetVel = new Vector2(direction.getX() * speed, direction.getZ() * speed);
+			horizontalVel = horizontalVel.moveToward(targetVel, accel * delta);
 		} else {
-			velocity.setX(moveTowardZero(velocity.getX(), speed));
-			velocity.setZ(moveTowardZero(velocity.getZ(), speed));
+			double friction = isOnFloor() ? GROUND_FRICTION : AIR_FRICTION;
+			horizontalVel = horizontalVel.moveToward(Vector2.Companion.getZERO(), friction * delta);
 		}
 
-		// Disable to remove the fixed position of the Collision3D
+		velocity.setX(horizontalVel.getX());
+		velocity.setZ(horizontalVel.getY());
+
 		collisionShape.setGlobalRotation(Vector3.Companion.getZERO());
 
 		setVelocity(velocity);
 		moveAndSlide();
 	}
 
-	private double moveTowardZero(double current, double maxDelta) {
-		if (Math.abs(current) <= maxDelta) {
-			return 0.0;
+	private double moveToward(double current, double target, double maxDelta) {
+		if (Math.abs(target - current) <= maxDelta) {
+			return target;
 		}
-		return current - Math.signum(current) * maxDelta;
+		return current + Math.signum(target - current) * maxDelta;
 	}
+
 }
