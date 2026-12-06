@@ -7,8 +7,10 @@ import godot.api.*;
 import godot.core.Key;
 import godot.core.NodePath;
 import godot.core.StringName;
+import godot.core.Transform3D;
 import godot.core.Vector2;
 import godot.core.Vector3;
+import godot.global.GD;
 import org.jetbrains.annotations.Nullable;
 
 @Script
@@ -17,9 +19,18 @@ public class Player extends CharacterBody3D {
 	private SpringArm3D springArm;
 	private Camera3D camera;
 	private Control control;
+	private CollisionShape3D collisionShape;
+	private BoxShape3D boxShape;
+	private Node3D visualModel;
+	private HitboxOutline hitboxOutline;
 
-	@Export
-	public double standingHeight = 2.0;
+	public static final double CROUCH_HEIGHT_MULTIPLIER = 0.75;
+
+	private double initialBoxHeight;
+	private double initialShapeY;
+	private double initialArmY;
+	private double initialVisualScaleY;
+	private double initialVisualY;
 
 	@Export
 	public double mouseSensitivity = 0.003;
@@ -29,13 +40,11 @@ public class Player extends CharacterBody3D {
 
 	private double speed = DEFAULT_SPEED;
 	private final double jumpVelocity = DEFAULT_JUMP_VELOCITY;
+	private boolean isCrouching = false;
 
 	protected static final double DEFAULT_DISTANCE_FOV = 5.0;
 	private POV currentPov = POV.FIRST_PERSON;
 
-
-
-	// Cached StringNames for fast input checks every frame
 	private static final StringName ACTION_CROUCH = new StringName("crouch");
 	private static final StringName ACTION_SPACE = new StringName("space");
 	private static final StringName ACTION_CAMERA_TOGGLE = new StringName("camera_toggle");
@@ -50,10 +59,27 @@ public class Player extends CharacterBody3D {
 		springArm = (SpringArm3D) getNode(new NodePath("SpringArm3D"));
 		camera = (Camera3D) getNode(new NodePath("SpringArm3D/Camera3D"));
 		control = (Control) getNode(new NodePath("CanvasLayer/Control"));
+		collisionShape = (CollisionShape3D) getNode(new NodePath("CollisionShape3D"));
+		boxShape = (BoxShape3D) collisionShape.getShape();
+
+		initialBoxHeight = boxShape.getSize().getY();
+		initialShapeY = collisionShape.getPosition().getY();
+		initialArmY = springArm.getPosition().getY();
+		GD.print("Ready finished! Box height = " + initialBoxHeight + ", isOnFloor = " + isOnFloor());
+
+		if (hasNode(new NodePath("MeshInstance3D"))) {
+			visualModel = (Node3D) getNode(new NodePath("MeshInstance3D"));
+			initialVisualScaleY = visualModel.getScale().getY();
+			initialVisualY = visualModel.getPosition().getY();
+		}
 
 		Input.setMouseMode(Input.MouseMode.CAPTURED);
 		springArm.addExcludedObject(getRid());
 		springArm.setLength((float) currentPov.springLength);
+
+		hitboxOutline = new HitboxOutline();
+		collisionShape.addChild(hitboxOutline);
+		hitboxOutline.setVisible(false);
 	}
 
 	@Register
@@ -93,6 +119,7 @@ public class Player extends CharacterBody3D {
 
 		// Handle crouch
 		if (Input.isActionJustPressed(ACTION_CROUCH)) {
+			isCrouching = true;
 			Vector3 s = getScale();
 			s.setY(s.getY() - 0.25);
 			setScale(s);
@@ -100,6 +127,7 @@ public class Player extends CharacterBody3D {
 		}
 
 		if (Input.isActionJustReleased(ACTION_CROUCH)) {
+			isCrouching = false;
 			Vector3 s = getScale();
 			s.setY(s.getY() + 0.25);
 			setScale(s);
@@ -120,6 +148,7 @@ public class Player extends CharacterBody3D {
 			camRot.setY(currentPov.cameraRotationAngle);
 			camera.setRotation(camRot);
 
+			hitboxOutline.setVisible(!currentPov.showCrosshair);
 			control.setVisible(currentPov.showCrosshair);
 		}
 
@@ -135,6 +164,9 @@ public class Player extends CharacterBody3D {
 			velocity.setX(moveTowardZero(velocity.getX(), speed));
 			velocity.setZ(moveTowardZero(velocity.getZ(), speed));
 		}
+
+		// Disable to remove the fixed position of the Collision3D
+		collisionShape.setGlobalRotation(Vector3.Companion.getZERO());
 
 		setVelocity(velocity);
 		moveAndSlide();
