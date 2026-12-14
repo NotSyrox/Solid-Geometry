@@ -1,3 +1,10 @@
-# Godot 4+ specific ignores
 .godot/
 /android/
+/.gradle/
+/.kotlin/
+/build/
+/jvm/
+local.properties
+.idea/
+*.iml
+/out/
